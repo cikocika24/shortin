@@ -1,1185 +1,544 @@
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shortin — URL Shortener & Live Social Preview</title>
-    <!-- Memuat Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Memuat Font Inter dari Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            bg: '#0B111E',
-                            panel: '#0F172A',
-                            card: '#111827',
-                            input: '#0A0F1A',
-                            border: '#1E293B',
-                            neon: '#4ADE80',
-                            emerald: '#22C55E',
-                        }
-                    }
-                }
-            }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shortin — Bot-Aware URL Shortener & Live Social Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgMain: '#0B111E',
+            bgCard: '#111927',
+            bgInput: '#0D1522',
+            accent: '#4ADE80',
+            accentHover: '#22C55E'
+          }
         }
-    </script>
-    <style>
-        /* Kustomisasi scrollbar agar selaras dengan tema dark mode */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0B111E;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1E293B;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #334155;
-        }
-        /* Animasi halus untuk toast dan item baru */
-        @keyframes slideInUp {
-            from {
-                transform: translate(-50%, 100%);
-                opacity: 0;
-            }
-            to {
-                transform: translate(-50%, 0);
-                opacity: 1;
-            }
-        }
-        .toast-enter {
-            animation: slideInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .item-enter {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-        .line-clamp-2 {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        /* Fokus hijau neon pada input */
-        .neon-focus:focus {
-            outline: none;
-            border-color: #4ADE80 !important;
-            box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.35), 0 0 14px rgba(74, 222, 128, 0.12);
-        }
-        /* Dropzone aktif saat drag-over */
-        .dropzone-active {
-            border-color: #4ADE80 !important;
-            background-color: rgba(34, 197, 94, 0.08) !important;
-        }
-    </style>
+      }
+    }
+  </script>
 </head>
-<body class="bg-[#0B111E] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-green-500/30 selection:text-green-200">
+<body class="bg-[#0B111E] text-slate-100 min-h-screen font-sans antialiased">
 
-    <!-- Navbar / Header -->
-    <header class="border-b border-[#1E293B] bg-[#0B111E]/90 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-green-500/15 border border-green-500/30 flex items-center justify-center text-[#4ADE80] shadow-lg shadow-green-500/10">
-                    <!-- Inline SVG Link Icon -->
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg font-extrabold tracking-tight text-white">Shortin</span>
-                        <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-green-500/15 text-[#4ADE80] border border-green-500/25">Pro</span>
-                    </div>
-                    <p class="text-[11px] text-slate-400 leading-none">Smart Shortlink & Open Graph Card Builder</p>
-                </div>
-            </div>
-            <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-400">
-                <span class="w-2 h-2 rounded-full bg-[#4ADE80] animate-pulse"></span>
-                Bot-Aware Ready
-            </div>
+  <!-- Navbar -->
+  <header class="border-b border-slate-800/80 bg-[#0B111E]/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-green-500/15 border border-green-500/30 flex items-center justify-center text-green-400 font-bold text-lg">
+          S
         </div>
-    </header>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">Shortin</h1>
+          <p class="text-[11px] text-green-400/90 -mt-1">Bot-Aware Open Graph Shortener</p>
+        </div>
+      </div>
+      <div class="text-xs text-slate-400 hidden sm:flex items-center gap-2 bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+        API: shortin.onrender.com
+      </div>
+    </div>
+  </header>
 
-    <!-- Konten Utama -->
-    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+    <!-- Grid Form + Live Social Preview -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Layout Utama 2 Kolom -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-10">
+      <!-- Kiri: Form -->
+      <section class="lg:col-span-7 bg-[#111927] border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <form id="shortlinkForm" class="space-y-5">
+          <!-- Destination URL -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-1.5">
+              Destination URL <span class="text-green-400">*</span>
+            </label>
+            <input
+              id="destUrl"
+              type="url"
+              required
+              placeholder="https://contoh.com/halaman-tujuan"
+              class="w-full bg-[#0D1522] border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-green-400 focus:ring-1 focus:ring-green-400/40"
+            />
+          </div>
 
-            <!-- ==========================================
-                 KOLOM KIRI: FORM INPUT
-                 ========================================== -->
-            <div class="lg:col-span-7 bg-[#0F172A]/80 border border-[#1E293B] rounded-2xl p-5 sm:p-6 shadow-2xl">
-                <form id="shortenForm" class="space-y-4" novalidate>
-
-                    <!-- Destination URL * -->
-                    <div>
-                        <label for="destinationUrl" class="block text-sm font-semibold text-slate-200 mb-1.5">
-                            Destination URL <span class="text-[#4ADE80]">*</span>
-                        </label>
-                        <input
-                            type="url"
-                            id="destinationUrl"
-                            placeholder="https://contoh.com/halaman-tujuan-anda"
-                            class="w-full px-4 py-3 bg-[#0A0F1A] border border-[#1E293B] rounded-xl text-sm text-white placeholder-slate-500 neon-focus transition-all"
-                            required
-                        >
-                        <p id="urlError" class="hidden mt-1.5 text-xs text-rose-400 font-medium flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                            <span></span>
-                        </p>
-                    </div>
-
-                    <!-- Baris 2 Kolom: Social Card Title * & Custom Slug -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="cardTitle" class="block text-sm font-semibold text-slate-200 mb-1.5">
-                                Social Card Title <span class="text-[#4ADE80]">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                id="cardTitle"
-                                maxlength="100"
-                                placeholder="Catchy headline"
-                                class="w-full px-4 py-3 bg-[#0A0F1A] border border-[#1E293B] rounded-xl text-sm text-white placeholder-slate-500 neon-focus transition-all"
-                                required
-                            >
-                            <p id="titleError" class="hidden mt-1.5 text-xs text-rose-400 font-medium"></p>
-                        </div>
-
-                        <div>
-                            <label for="customSlug" class="block text-sm font-semibold text-slate-200 mb-1.5">
-                                Custom Slug
-                            </label>
-                            <input
-                                type="text"
-                                id="customSlug"
-                                maxlength="32"
-                                placeholder="custom-slug"
-                                class="w-full px-4 py-3 bg-[#0A0F1A] border border-[#1E293B] rounded-xl text-sm text-white placeholder-slate-500 neon-focus transition-all"
-                            >
-                            <p id="slugError" class="hidden mt-1.5 text-xs text-rose-400 font-medium"></p>
-                        </div>
-                    </div>
-
-                    <!-- Open Graph Image dengan Toggle Pill (Link URL | Upload) -->
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <label class="text-sm font-semibold text-slate-200">Open Graph Image</label>
-                            <div class="inline-flex items-center p-0.5 bg-[#0A0F1A] border border-[#1E293B] rounded-lg" id="imageModeToggle">
-                                <button
-                                    type="button"
-                                    data-mode="url"
-                                    class="img-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200"
-                                >
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                                    Link URL
-                                </button>
-                                <button
-                                    type="button"
-                                    data-mode="upload"
-                                    class="img-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer bg-sky-500/15 text-sky-400 border border-sky-500/30"
-                                >
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                    Upload
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Mode 1: Dropzone Upload -->
-                        <div id="uploadModePanel">
-                            <div
-                                id="dropzone"
-                                class="relative rounded-xl border border-dashed border-slate-600/80 bg-[#0A0F1A]/80 hover:border-sky-500/60 transition-all p-4 sm:p-5 cursor-pointer"
-                            >
-                                <input type="file" id="imageFileInput" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden">
-
-                                <!-- Konten Default Dropzone -->
-                                <div id="dropzonePlaceholder" class="flex items-center gap-4">
-                                    <div class="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400 shrink-0">
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                            <circle cx="8.5" cy="8.5" r="1.5"/>
-                                            <polyline points="21 15 16 10 5 21"/>
-                                        </svg>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="text-sm font-semibold text-slate-200">Klik untuk pilih gambar</p>
-                                        <p class="text-xs text-slate-400">atau tarik &amp; lepas di sini</p>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">JPG, PNG, WebP, GIF — Maks. 5 MB</p>
-                                    </div>
-                                </div>
-
-                                <!-- Pratinjau Gambar di Dropzone -->
-                                <div id="dropzonePreview" class="hidden flex items-center justify-between gap-4">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <img id="previewThumb" src="" alt="Preview" class="w-16 h-12 rounded-lg object-cover border border-[#1E293B] shrink-0">
-                                        <div class="min-w-0">
-                                            <p id="previewFileName" class="text-sm font-medium text-slate-200 truncate">gambar.jpg</p>
-                                            <p class="text-xs text-[#4ADE80]">Siap ditampilkan di Social Card</p>
-                                        </div>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        id="removeImageBtn"
-                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-xs font-semibold transition-colors cursor-pointer shrink-0"
-                                    >
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                        Hapus
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Mode 2: Input Link URL Gambar -->
-                        <div id="urlModePanel" class="hidden">
-                            <input
-                                type="url"
-                                id="imageUrlInput"
-                                placeholder="https://contoh.com/gambar-og.jpg"
-                                class="w-full px-4 py-3 bg-[#0A0F1A] border border-[#1E293B] rounded-xl text-sm text-white placeholder-slate-500 neon-focus transition-all"
-                            >
-                        </div>
-                    </div>
-
-                    <!-- Open Graph Video URL -->
-                    <div>
-                        <label for="ogVideoUrl" class="block text-sm font-semibold text-slate-200 mb-1.5">
-                            Open Graph Video URL
-                        </label>
-                        <input
-                            type="url"
-                            id="ogVideoUrl"
-                            placeholder="https://www.facebook.com/..."
-                            class="w-full px-4 py-3 bg-[#0A0F1A] border border-[#1E293B] rounded-xl text-sm text-white placeholder-slate-500 neon-focus transition-all"
-                        >
-                    </div>
-
-                    <!-- Description -->
-                    <div>
-                        <label for="ogDescription" class="block text-sm font-semibold text-slate-200 mb-1.5">
-                            Description
-                        </label>
-                        <textarea
-                            id="ogDescription"
-                            rows="3"
-                            maxlength="220"
-                            placeholder="Brief description shown in WhatsApp, X, and Facebook cards..."
-                            class="w-full px-4 py-3 bg-[#0A0F1A] border border-[#1E293B] rounded-xl text-sm text-white placeholder-slate-500 neon-focus transition-all resize-y"
-                        ></textarea>
-                    </div>
-
-                    <!-- Accordion Advanced Settings -->
-                    <div class="pt-1">
-                        <button
-                            type="button"
-                            id="toggleAdvancedBtn"
-                            class="inline-flex items-center gap-2 text-sm font-semibold text-[#4ADE80] hover:text-green-300 transition-colors cursor-pointer"
-                        >
-                            <svg id="advancedChevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="6 9 12 15 18 9"/>
-                            </svg>
-                            <span>Show advanced settings (Password, Expiration, OG Type)</span>
-                        </button>
-
-                        <div id="advancedPanel" class="hidden mt-3 p-4 rounded-xl bg-[#0A0F1A] border border-[#1E293B] grid grid-cols-1 sm:grid-cols-3 gap-4 item-enter">
-                            <div>
-                                <label for="linkPassword" class="block text-xs font-semibold text-slate-300 mb-1.5">Password (Opsional)</label>
-                                <input
-                                    type="password"
-                                    id="linkPassword"
-                                    placeholder="Kunci tautan"
-                                    class="w-full px-3 py-2 bg-[#0F172A] border border-[#1E293B] rounded-lg text-xs text-white placeholder-slate-500 neon-focus transition-all"
-                                >
-                            </div>
-                            <div>
-                                <label for="linkExpiration" class="block text-xs font-semibold text-slate-300 mb-1.5">Expiration Date</label>
-                                <input
-                                    type="date"
-                                    id="linkExpiration"
-                                    class="w-full px-3 py-2 bg-[#0F172A] border border-[#1E293B] rounded-lg text-xs text-white neon-focus transition-all"
-                                >
-                            </div>
-                            <div>
-                                <label for="ogType" class="block text-xs font-semibold text-slate-300 mb-1.5">OG Type</label>
-                                <select
-                                    id="ogType"
-                                    class="w-full px-3 py-2 bg-[#0F172A] border border-[#1E293B] rounded-lg text-xs text-white neon-focus transition-all"
-                                >
-                                    <option value="website">website</option>
-                                    <option value="article">article</option>
-                                    <option value="video.other">video.other</option>
-                                    <option value="product">product</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tombol Submit Utama -->
-                    <div class="pt-2">
-                        <button
-                            type="submit"
-                            class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] active:scale-[0.99] text-[#052e16] font-extrabold text-sm tracking-wide shadow-lg shadow-green-500/20 transition-all cursor-pointer"
-                        >
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                            </svg>
-                            Create Shortlink
-                        </button>
-                    </div>
-                </form>
+          <!-- Title & Custom Slug -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-200 mb-1.5">
+                Social Card Title <span class="text-green-400">*</span>
+              </label>
+              <input
+                id="cardTitle"
+                type="text"
+                required
+                placeholder="Catchy headline"
+                class="w-full bg-[#0D1522] border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-green-400 focus:ring-1 focus:ring-green-400/40"
+              />
             </div>
-
-            <!-- ==========================================
-                 KOLOM KANAN: LIVE SOCIAL PREVIEW CARD
-                 ========================================== -->
-            <div class="lg:col-span-5 bg-[#0F172A]/80 border border-[#1E293B] rounded-2xl p-5 sm:p-6 shadow-2xl lg:sticky lg:top-24 space-y-5">
-                <!-- Header Preview -->
-                <div class="space-y-3 pb-4 border-b border-[#1E293B]">
-                    <div class="flex items-center gap-2 text-[#4ADE80] text-xs font-extrabold uppercase tracking-wider">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                        </svg>
-                        <span>LIVE SOCIAL PREVIEW</span>
-                    </div>
-
-                    <!-- Tab Switcher Platform -->
-                    <div class="flex flex-wrap items-center gap-2" id="livePreviewTabs">
-                        <button type="button" data-platform="twitter" class="platform-tab px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-[#0A0F1A] border-[#1E293B] text-slate-300 hover:text-white">
-                            X / Twitter
-                        </button>
-                        <button type="button" data-platform="whatsapp" class="platform-tab px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-[#0A0F1A] border-[#1E293B] text-slate-300 hover:text-white">
-                            WhatsApp
-                        </button>
-                        <button type="button" data-platform="facebook" class="platform-tab px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-green-500/15 border-[#4ADE80] text-[#4ADE80]">
-                            Facebook
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Container Kartu Social Preview -->
-                <div id="livePreviewContainer">
-                    <!-- Dirender dinamis oleh JavaScript -->
-                </div>
-
-                <!-- Kotak Info Bot-Aware Technology -->
-                <div class="rounded-xl bg-green-500/[0.06] border border-green-500/25 p-3.5 text-xs leading-relaxed text-slate-300">
-                    <span class="font-bold text-[#4ADE80]">💡 Bot-Aware Technology:</span>
-                    Crawlers from WhatsApp, X, Telegram, and Discord parse this HTML card directly. Human visitors are redirected to the destination in &lt;50ms.
-                </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-200 mb-1.5">
+                Custom Slug
+              </label>
+              <input
+                id="customSlug"
+                type="text"
+                placeholder="custom-slug"
+                class="w-full bg-[#0D1522] border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-green-400 focus:ring-1 focus:ring-green-400/40"
+              />
             </div>
-        </section>
+          </div>
 
-        <!-- ==========================================
-             STATISTIK RINGKAS
-             ========================================== -->
-        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div class="bg-[#0F172A]/80 border border-[#1E293B] rounded-2xl p-4 flex items-center gap-4">
-                <div class="w-11 h-11 rounded-xl bg-green-500/10 border border-green-500/20 text-[#4ADE80] flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-slate-400">Total Link</p>
-                    <p id="statTotalLinks" class="text-2xl font-bold text-white">0</p>
-                </div>
-            </div>
-
-            <div class="bg-[#0F172A]/80 border border-[#1E293B] rounded-2xl p-4 flex items-center gap-4">
-                <div class="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-slate-400">Total Klik</p>
-                    <p id="statTotalClicks" class="text-2xl font-bold text-white">0</p>
-                </div>
-            </div>
-
-            <div class="bg-[#0F172A]/80 border border-[#1E293B] rounded-2xl p-4 flex items-center gap-4">
-                <div class="w-11 h-11 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-slate-400">Link Berfoto</p>
-                    <p id="statWithImage" class="text-2xl font-bold text-white">0</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==========================================
-             DAFTAR RIWAYAT SHORTLINK
-             ========================================== -->
-        <section class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    Riwayat Shortlink
-                    <span id="badgeCount" class="text-xs font-semibold bg-[#1E293B] text-slate-300 px-2.5 py-0.5 rounded-full">0</span>
-                </h2>
-                <div class="relative w-full sm:w-72">
-                    <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                    <input
-                        type="text"
-                        id="searchInput"
-                        placeholder="Cari slug, judul, atau URL..."
-                        class="w-full pl-10 pr-4 py-2 bg-[#0F172A] border border-[#1E293B] rounded-xl text-sm text-white placeholder-slate-500 neon-focus transition-all"
-                    >
-                </div>
-            </div>
-
-            <div id="linksList" class="space-y-3"></div>
-
-            <!-- Empty State -->
-            <div id="emptyState" class="hidden bg-[#0F172A]/60 border border-dashed border-[#1E293B] rounded-2xl p-10 text-center">
-                <p class="text-sm font-semibold text-slate-300">Belum ada shortlink ditemukan</p>
-                <p class="text-xs text-slate-500 mt-1">Buat shortlink baru pada form di atas atau ubah kata kunci pencarian.</p>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="border-t border-[#1E293B] py-6 mt-12 text-center text-xs text-slate-500">
-        &copy; 2026 Shortin — Dark Mode URL Shortener &amp; Open Graph Card Builder. Data tersimpan lokal di browser Anda.
-    </footer>
-
-    <!-- Modal Preview Multi-Platform -->
-    <div id="previewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="bg-[#0F172A] border border-[#1E293B] rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl item-enter">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-[#1E293B]">
-                <div class="min-w-0">
-                    <h3 class="text-sm font-bold text-white">Social Preview Tautan</h3>
-                    <p id="modalShortUrl" class="text-xs font-semibold text-[#4ADE80] truncate">shortin.id/demo</p>
-                </div>
-                <button type="button" id="closeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1E293B] transition-colors cursor-pointer">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <!-- Open Graph Image -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-sm font-semibold text-slate-200">
+                Open Graph Image <span class="text-xs font-normal text-slate-400">(Gunakan Link URL agar tampil di FB)</span>
+              </label>
+              <div class="inline-flex bg-[#0D1522] border border-slate-700/80 rounded-lg p-0.5 text-xs">
+                <button type="button" id="btnModeUrl" class="px-2.5 py-1 rounded-md bg-green-500/20 text-green-400 font-medium">
+                  Link URL
                 </button>
+                <button type="button" id="btnModeUpload" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white">
+                  Upload
+                </button>
+              </div>
             </div>
-            <div class="p-5 space-y-4">
-                <div class="flex items-center gap-2" id="modalPreviewTabs">
-                    <button type="button" data-platform="twitter" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer">X / Twitter</button>
-                    <button type="button" data-platform="whatsapp" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer">WhatsApp</button>
-                    <button type="button" data-platform="facebook" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer">Facebook</button>
-                </div>
-                <div id="modalPreviewContainer"></div>
-                <div class="flex items-center gap-2 pt-2 border-t border-[#1E293B]">
-                    <a id="modalOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#052e16] text-xs font-bold transition-colors">
-                        Buka Destination URL
-                    </a>
-                    <button type="button" id="modalCopyBtn" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E293B] hover:bg-slate-700 text-white text-xs font-bold transition-colors cursor-pointer">
-                        Copy Shortlink
-                    </button>
-                </div>
+
+            <!-- Input Link URL -->
+            <div id="imgUrlWrap">
+              <input
+                id="ogImageUrl"
+                type="url"
+                placeholder="https://example.com/gambar.jpg"
+                class="w-full bg-[#0D1522] border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-green-400 focus:ring-1 focus:ring-green-400/40"
+              />
             </div>
+
+            <!-- Dropzone Upload (Hanya untuk preview lokal) -->
+            <div id="imgUploadWrap" class="hidden">
+              <label id="dropzone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 rounded-xl p-6 cursor-pointer hover:border-green-400/60 bg-[#0D1522] transition">
+                <input id="ogImageFile" type="file" accept="image/*" class="hidden" />
+                <span class="text-sm font-medium text-slate-200">Klik untuk pilih gambar atau tarik & lepas di sini</span>
+                <span class="text-xs text-slate-500 mt-1">Catatan: Bot FB membutuhkan Link URL publik (https://...)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Open Graph Video URL -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-1.5">
+              Open Graph Video URL <span class="text-xs font-normal text-slate-500">(opsional - menampilkan ikon Play)</span>
+            </label>
+            <input
+              id="ogVideoUrl"
+              type="url"
+              placeholder="https://www.facebook.com/..."
+              class="w-full bg-[#0D1522] border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-green-400 focus:ring-1 focus:ring-green-400/40"
+            />
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-1.5">
+              Description
+            </label>
+            <textarea
+              id="cardDesc"
+              rows="3"
+              placeholder="Brief description shown in WhatsApp, X, and Facebook cards..."
+              class="w-full bg-[#0D1522] border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-green-400 focus:ring-1 focus:ring-green-400/40"
+            ></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            id="submitBtn"
+            type="submit"
+            class="w-full bg-green-400 hover:bg-green-500 text-slate-950 font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-green-500/15"
+          >
+            Buat Shortlink Sekarang
+          </button>
+        </form>
+      </section>
+
+      <!-- Kanan: Live Social Preview -->
+      <aside class="lg:col-span-5 bg-[#111927] border border-slate-800 rounded-2xl p-6 shadow-xl lg:sticky lg:top-24 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xs font-bold tracking-wider text-green-400 uppercase">Live Social Preview</h2>
+          <div class="flex gap-1.5 text-xs">
+            <button type="button" data-platform="x" class="preview-tab px-2.5 py-1 rounded-lg bg-[#0D1522] border border-slate-700 text-slate-300">X / Twitter</button>
+            <button type="button" data-platform="wa" class="preview-tab px-2.5 py-1 rounded-lg bg-[#0D1522] border border-slate-700 text-slate-300">WhatsApp</button>
+            <button type="button" data-platform="fb" class="preview-tab px-2.5 py-1 rounded-lg bg-green-500/20 border border-green-500/50 text-green-400 font-semibold">Facebook</button>
+          </div>
         </div>
-    </div>
 
-    <!-- Modal Konfirmasi Hapus (Pengganti confirm()) -->
-    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="bg-[#0F172A] border border-[#1E293B] rounded-2xl max-w-sm w-full p-6 shadow-2xl item-enter">
-            <h3 class="text-base font-bold text-white">Hapus Shortlink?</h3>
-            <p class="text-xs text-slate-400 mt-1.5">Tautan <span id="deleteTargetSlug" class="text-[#4ADE80] font-semibold"></span> akan dihapus permanen dari riwayat Anda.</p>
-            <div class="flex items-center justify-end gap-2 mt-5">
-                <button type="button" id="cancelDeleteBtn" class="px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">Batal</button>
-                <button type="button" id="confirmDeleteBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Hapus</button>
-            </div>
+        <div id="livePreviewCard" class="rounded-xl overflow-hidden border border-slate-700/80 bg-[#1A2230]"></div>
+
+        <div class="rounded-xl bg-green-500/10 border border-green-500/25 p-3.5 text-xs text-green-200/90 leading-relaxed">
+          <strong class="text-green-400">Bot-Aware Technology:</strong> Crawler dari Facebook, WhatsApp, X, Telegram, dan Discord membaca tag Open Graph langsung dari server <code>shortin.onrender.com</code>. Pengunjung manusia otomatis di-redirect ke Destination URL.
         </div>
+      </aside>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#111827] border border-green-500/40 text-white text-xs font-semibold shadow-2xl flex items-center gap-2">
-        <svg class="w-4 h-4 text-[#4ADE80] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        <span id="toastMessage">Berhasil!</span>
+    <!-- Riwayat Shortlink -->
+    <section class="bg-[#111927] border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Riwayat Shortlink</h2>
+          <p class="text-xs text-slate-400">Tersimpan di browser Anda & aktif di backend Render</p>
+        </div>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Cari slug atau judul..."
+          class="bg-[#0D1522] border border-slate-700/80 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-green-400 w-full sm:w-64"
+        />
+      </div>
+
+      <div id="historyList" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Modal Preview -->
+  <div id="previewModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#111927] border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Social Preview Tautan</h3>
+          <p id="modalShortUrl" class="text-xs text-green-400 break-all mt-0.5"></p>
+        </div>
+        <button id="closeModal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="flex gap-1.5 text-xs">
+        <button type="button" data-mplatform="x" class="modal-tab px-2.5 py-1 rounded-lg bg-[#0D1522] border border-slate-700 text-slate-300">X / Twitter</button>
+        <button type="button" data-mplatform="wa" class="modal-tab px-2.5 py-1 rounded-lg bg-[#0D1522] border border-slate-700 text-slate-300">WhatsApp</button>
+        <button type="button" data-mplatform="fb" class="modal-tab px-2.5 py-1 rounded-lg bg-green-500/20 border border-green-500/50 text-green-400 font-semibold">Facebook</button>
+      </div>
+
+      <div id="modalPreviewCard" class="rounded-xl overflow-hidden border border-slate-700 bg-[#1A2230]"></div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <a id="modalDestBtn" href="#" target="_blank" rel="noopener" class="bg-green-400 hover:bg-green-500 text-slate-950 font-bold text-sm py-2.5 rounded-xl text-center">
+          Buka Destination
+        </a>
+        <button id="modalCopyBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm py-2.5 rounded-xl">
+          Copy Shortlink
+        </button>
+      </div>
     </div>
+  </div>
 
-    <script>
-        // ==========================================
-        // Konfigurasi & State
-        // ==========================================
-        const STORAGE_KEY = 'shortin_dark_links_v2';
-        const SHORT_DOMAIN = 'shortin.id/';
-        const DISPLAY_DOMAIN = 'SHORTIN.ID';
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-green-400 text-slate-950 font-semibold text-sm px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-200 z-50"></div>
 
-        let links = [];
-        let imageMode = 'upload'; // 'upload' | 'url'
-        let uploadedImageData = '';
-        let currentLivePlatform = 'facebook';
-        let currentModalPlatform = 'facebook';
-        let currentPreviewId = null;
-        let deleteTargetId = null;
-        let toastTimer = null;
+  <script>
+    const API_BASE = "https://shortin.onrender.com";
+    const STORAGE_KEY = "shortin_links_v2";
 
-        // Referensi DOM
-        const shortenForm = document.getElementById('shortenForm');
-        const destinationUrlInput = document.getElementById('destinationUrl');
-        const cardTitleInput = document.getElementById('cardTitle');
-        const customSlugInput = document.getElementById('customSlug');
-        const ogVideoUrlInput = document.getElementById('ogVideoUrl');
-        const ogDescriptionInput = document.getElementById('ogDescription');
-        const linkPasswordInput = document.getElementById('linkPassword');
-        const linkExpirationInput = document.getElementById('linkExpiration');
-        const ogTypeSelect = document.getElementById('ogType');
+    let links = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentPlatform = "fb";
+    let modalPlatform = "fb";
+    let activeModalItem = null;
+    let uploadedDataUrl = "";
+    let imgMode = "url";
 
-        const imageModeToggle = document.getElementById('imageModeToggle');
-        const uploadModePanel = document.getElementById('uploadModePanel');
-        const urlModePanel = document.getElementById('urlModePanel');
-        const dropzone = document.getElementById('dropzone');
-        const imageFileInput = document.getElementById('imageFileInput');
-        const dropzonePlaceholder = document.getElementById('dropzonePlaceholder');
-        const dropzonePreview = document.getElementById('dropzonePreview');
-        const previewThumb = document.getElementById('previewThumb');
-        const previewFileName = document.getElementById('previewFileName');
-        const removeImageBtn = document.getElementById('removeImageBtn');
-        const imageUrlInput = document.getElementById('imageUrlInput');
+    const destUrlEl = document.getElementById("destUrl");
+    const cardTitleEl = document.getElementById("cardTitle");
+    const customSlugEl = document.getElementById("customSlug");
+    const ogImageUrlEl = document.getElementById("ogImageUrl");
+    const ogImageFileEl = document.getElementById("ogImageFile");
+    const ogVideoUrlEl = document.getElementById("ogVideoUrl");
+    const cardDescEl = document.getElementById("cardDesc");
+    const submitBtn = document.getElementById("submitBtn");
 
-        const toggleAdvancedBtn = document.getElementById('toggleAdvancedBtn');
-        const advancedPanel = document.getElementById('advancedPanel');
-        const advancedChevron = document.getElementById('advancedChevron');
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = `fixed bottom-5 right-5 font-semibold text-sm px-4 py-2.5 rounded-xl shadow-lg transition-all duration-200 z-50 ${
+        isError ? "bg-red-500 text-white" : "bg-green-400 text-slate-950"
+      }`;
+      toast.style.opacity = "1";
+      setTimeout(() => { toast.style.opacity = "0"; }, 2500);
+    }
 
-        const livePreviewTabs = document.getElementById('livePreviewTabs');
-        const livePreviewContainer = document.getElementById('livePreviewContainer');
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
-        const urlError = document.getElementById('urlError');
-        const titleError = document.getElementById('titleError');
-        const slugError = document.getElementById('slugError');
+    function getActiveImage() {
+      return imgMode === "url" ? ogImageUrlEl.value.trim() : uploadedDataUrl;
+    }
 
-        const statTotalLinks = document.getElementById('statTotalLinks');
-        const statTotalClicks = document.getElementById('statTotalClicks');
-        const statWithImage = document.getElementById('statWithImage');
-        const badgeCount = document.getElementById('badgeCount');
-        const searchInput = document.getElementById('searchInput');
-        const linksList = document.getElementById('linksList');
-        const emptyState = document.getElementById('emptyState');
+    function buildSocialCardHtml(item, platform) {
+      const title = escapeHtml(item.title || "Your Link Title");
+      const desc = escapeHtml(item.description || "Description will appear here when your link is shared on social media.");
+      const img = item.image ? item.image.trim() : "";
+      const hasVideo = Boolean(item.video && item.video.trim());
+      const domain = "SHORTIN.ONRENDER.COM";
 
-        const previewModal = document.getElementById('previewModal');
-        const modalPreviewTabs = document.getElementById('modalPreviewTabs');
-        const modalPreviewContainer = document.getElementById('modalPreviewContainer');
-        const modalShortUrl = document.getElementById('modalShortUrl');
-        const modalOpenBtn = document.getElementById('modalOpenBtn');
-        const modalCopyBtn = document.getElementById('modalCopyBtn');
-        const closeModalBtn = document.getElementById('closeModalBtn');
+      const playOverlay = hasVideo ? `
+        <div class="absolute inset-0 flex items-center justify-center bg-black/25">
+          <div class="w-12 h-12 rounded-full bg-black/75 border border-white/40 flex items-center justify-center text-white text-lg pl-1">
+            &#9658;
+          </div>
+        </div>` : "";
 
-        const deleteModal = document.getElementById('deleteModal');
-        const deleteTargetSlug = document.getElementById('deleteTargetSlug');
-        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
-        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+      const mediaHtml = img
+        ? `<div class="relative w-full h-48 bg-slate-900 overflow-hidden">
+             <img src="${escapeHtml(img)}" alt="${title}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+             ${playOverlay}
+           </div>`
+        : `<div class="relative w-full h-40 bg-slate-900 flex items-center justify-center text-slate-500 text-xs border-b border-slate-800">
+             Belum ada gambar Open Graph
+             ${playOverlay}
+           </div>`;
 
-        const toast = document.getElementById('toast');
-        const toastMessage = document.getElementById('toastMessage');
+      if (platform === "x") {
+        return `
+          <div class="bg-[#0F172A]">
+            ${mediaHtml}
+            <div class="p-3">
+              <div class="text-[11px] text-slate-400">shortin.onrender.com</div>
+              <div class="text-sm font-bold text-white truncate">${title}</div>
+            </div>
+          </div>`;
+      }
 
-        // ==========================================
-        // Fungsi Utilitas
-        // ==========================================
+      if (platform === "wa") {
+        return `
+          <div class="bg-[#1F2C34] p-2.5">
+            <div class="rounded-lg overflow-hidden bg-[#162127] border-l-4 border-green-400">
+              ${mediaHtml}
+              <div class="p-2.5 space-y-0.5">
+                <div class="text-xs font-bold text-white line-clamp-1">${title}</div>
+                <div class="text-[11px] text-slate-300 line-clamp-2">${desc}</div>
+                <div class="text-[10px] text-slate-400 pt-0.5">shortin.onrender.com</div>
+              </div>
+            </div>
+          </div>`;
+      }
 
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str || '';
-            return div.innerHTML;
+      return `
+        <div class="bg-[#1E2530]">
+          ${mediaHtml}
+          <div class="p-3.5 space-y-1">
+            <div class="text-[11px] tracking-wide text-slate-400 uppercase">${domain}</div>
+            <div class="text-sm font-bold text-white line-clamp-1">${title}</div>
+            <div class="text-xs text-slate-300 line-clamp-2">${desc}</div>
+          </div>
+        </div>`;
+    }
+
+    function updateLivePreview() {
+      const item = {
+        title: cardTitleEl.value.trim(),
+        description: cardDescEl.value.trim(),
+        image: getActiveImage(),
+        video: ogVideoUrlEl.value.trim()
+      };
+      document.getElementById("livePreviewCard").innerHTML = buildSocialCardHtml(item, currentPlatform);
+    }
+
+    // Mode toggle Link URL / Upload
+    const btnModeUrl = document.getElementById("btnModeUrl");
+    const btnModeUpload = document.getElementById("btnModeUpload");
+    const imgUrlWrap = document.getElementById("imgUrlWrap");
+    const imgUploadWrap = document.getElementById("imgUploadWrap");
+
+    btnModeUrl.addEventListener("click", () => {
+      imgMode = "url";
+      imgUrlWrap.classList.remove("hidden");
+      imgUploadWrap.classList.add("hidden");
+      btnModeUrl.className = "px-2.5 py-1 rounded-md bg-green-500/20 text-green-400 font-medium";
+      btnModeUpload.className = "px-2.5 py-1 rounded-md text-slate-400 hover:text-white";
+      updateLivePreview();
+    });
+
+    btnModeUpload.addEventListener("click", () => {
+      imgMode = "upload";
+      imgUploadWrap.classList.remove("hidden");
+      imgUrlWrap.classList.add("hidden");
+      btnModeUpload.className = "px-2.5 py-1 rounded-md bg-green-500/20 text-green-400 font-medium";
+      btnModeUrl.className = "px-2.5 py-1 rounded-md text-slate-400 hover:text-white";
+      updateLivePreview();
+    });
+
+    ogImageFileEl.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedDataUrl = reader.result;
+        updateLivePreview();
+        showToast("Gambar dimuat untuk preview lokal");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    [cardTitleEl, cardDescEl, ogImageUrlEl, ogVideoUrlEl].forEach((el) => {
+      el.addEventListener("input", updateLivePreview);
+    });
+
+    document.querySelectorAll(".preview-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentPlatform = btn.dataset.platform;
+        document.querySelectorAll(".preview-tab").forEach((b) => {
+          b.className = "preview-tab px-2.5 py-1 rounded-lg bg-[#0D1522] border border-slate-700 text-slate-300";
+        });
+        btn.className = "preview-tab px-2.5 py-1 rounded-lg bg-green-500/20 border border-green-500/50 text-green-400 font-semibold";
+        updateLivePreview();
+      });
+    });
+
+    // Submit ke backend Render
+    document.getElementById("shortlinkForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const imageVal = getActiveImage();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan ke server...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/create`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: destUrlEl.value.trim(),
+            title: cardTitleEl.value.trim(),
+            description: cardDescEl.value.trim(),
+            image: imageVal.startsWith("data:") ? "" : imageVal,
+            slug: customSlugEl.value.trim()
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || "Gagal membuat shortlink", true);
+          return;
         }
 
-        function showToast(msg) {
-            toastMessage.textContent = msg;
-            toast.classList.remove('hidden', 'toast-enter');
-            void toast.offsetWidth;
-            toast.classList.add('toast-enter');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        const shortUrl = `${API_BASE}/${data.slug}`;
+        const newItem = {
+          slug: data.slug,
+          shortUrl,
+          url: data.data.url,
+          title: data.data.title,
+          description: data.data.description,
+          image: imageVal,
+          video: ogVideoUrlEl.value.trim(),
+          createdAt: new Date().toLocaleString("id-ID")
+        };
+
+        links.unshift(newItem);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+        renderHistory();
+        openModal(newItem);
+        e.target.reset();
+        uploadedDataUrl = "";
+        updateLivePreview();
+        showToast("Shortlink berhasil dibuat & aktif!");
+      } catch (err) {
+        showToast("Gagal terhubung ke backend Render", true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Buat Shortlink Sekarang";
+      }
+    });
+
+    function renderHistory(query = "") {
+      const container = document.getElementById("historyList");
+      const q = query.toLowerCase();
+      const filtered = links.filter(
+        (item) =>
+          item.slug.toLowerCase().includes(q) ||
+          item.title.toLowerCase().includes(q) ||
+          item.url.toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center py-8 text-sm text-slate-500 border border-dashed border-slate-800 rounded-xl">Belum ada shortlink yang dibuat.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item, idx) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0D1522] border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${
+              item.image
+                ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0">`
+                : `<div class="w-12 h-12 rounded-lg bg-slate-800 text-green-400 font-bold flex items-center justify-center shrink-0">${escapeHtml((item.title || "S")[0].toUpperCase())}</div>`
+            }
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-white truncate">${escapeHtml(item.title)}</div>
+              <a href="${escapeHtml(item.shortUrl)}" target="_blank" class="text-xs text-green-400 hover:underline break-all">${escapeHtml(item.shortUrl)}</a>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(item.url)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openModalByIndex(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white">Preview</button>
+            <button type="button" onclick="copyText('${escapeHtml(item.shortUrl)}')" class="px-3 py-1.5 rounded-lg bg-green-500/15 hover:bg-green-500/25 border border-green-500/30 text-xs font-semibold text-green-400">Copy</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.copyText = async (text) => {
+      await navigator.clipboard.writeText(text);
+      showToast("Shortlink disalin!");
+    };
+
+    window.openModalByIndex = (idx) => {
+      openModal(links[idx]);
+    };
+
+    function openModal(item) {
+      activeModalItem = item;
+      document.getElementById("modalShortUrl").textContent = item.shortUrl;
+      document.getElementById("modalDestBtn").href = item.url;
+      document.getElementById("modalPreviewCard").innerHTML = buildSocialCardHtml(item, modalPlatform);
+      const modal = document.getElementById("previewModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    document.getElementById("closeModal").addEventListener("click", () => {
+      const modal = document.getElementById("previewModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    document.getElementById("modalCopyBtn").addEventListener("click", () => {
+      if (activeModalItem) copyText(activeModalItem.shortUrl);
+    });
+
+    document.querySelectorAll(".modal-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        modalPlatform = btn.dataset.mplatform;
+        document.querySelectorAll(".modal-tab").forEach((b) => {
+          b.className = "modal-tab px-2.5 py-1 rounded-lg bg-[#0D1522] border border-slate-700 text-slate-300";
+        });
+        btn.className = "modal-tab px-2.5 py-1 rounded-lg bg-green-500/20 border border-green-500/50 text-green-400 font-semibold";
+        if (activeModalItem) {
+          document.getElementById("modalPreviewCard").innerHTML = buildSocialCardHtml(activeModalItem, modalPlatform);
         }
+      });
+    });
 
-        function copyToClipboard(text) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                showToast(`Disalin: ${text}`);
-            } catch {
-                showToast('Gagal menyalin tautan.');
-            } finally {
-                document.body.removeChild(ta);
-            }
-        }
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      renderHistory(e.target.value);
+    });
 
-        function normalizeUrl(input) {
-            let val = (input || '').trim();
-            if (!val) return null;
-            if (!/^https?:\/\//i.test(val)) val = 'https://' + val;
-            try {
-                const u = new URL(val);
-                if (!u.hostname.includes('.')) return null;
-                return u.href;
-            } catch {
-                return null;
-            }
-        }
-
-        function generateSlug(len = 6) {
-            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-            let out = '';
-            do {
-                out = '';
-                for (let i = 0; i < len; i++) {
-                    out += chars.charAt(Math.floor(Math.random() * chars.length));
-                }
-            } while (links.some(l => l.slug.toLowerCase() === out.toLowerCase()));
-            return out;
-        }
-
-        function getActiveImage() {
-            if (imageMode === 'upload') return uploadedImageData;
-            return imageUrlInput.value.trim();
-        }
-
-        function compressImage(file, maxWidth = 720, quality = 0.72) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxWidth) {
-                            h = Math.round((h * maxWidth) / w);
-                            w = maxWidth;
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = () => reject(new Error('File gambar tidak valid.'));
-                    img.src = e.target.result;
-                };
-                reader.onerror = () => reject(new Error('Gagal membaca file.'));
-                reader.readAsDataURL(file);
-            });
-        }
-
-        function loadLinks() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    links = JSON.parse(raw);
-                } else {
-                    links = [
-                        {
-                            id: 'seed-1',
-                            destinationUrl: 'https://developer.mozilla.org/id/docs/Web/JavaScript',
-                            slug: 'js-modern',
-                            title: 'Panduan JavaScript Modern Lengkap',
-                            description: 'Pelajari fitur ES2026 terbaru untuk membangun aplikasi web cepat dan interaktif.',
-                            image: '',
-                            videoUrl: '',
-                            password: '',
-                            expiration: '',
-                            ogType: 'article',
-                            clicks: 24,
-                            createdAt: new Date(Date.now() - 86400000).toISOString()
-                        }
-                    ];
-                    saveLinks();
-                }
-            } catch {
-                links = [];
-            }
-        }
-
-        function saveLinks() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
-            } catch (e) {
-                console.error('localStorage penuh:', e);
-                showToast('Peringatan: Penyimpanan browser hampir penuh.');
-            }
-        }
-
-        // ==========================================
-        // Render Live Social Preview Cards
-        // ==========================================
-
-        function updatePlatformTabs(container, activePlatform) {
-            container.querySelectorAll('button[data-platform]').forEach(btn => {
-                const plat = btn.getAttribute('data-platform');
-                if (plat === activePlatform) {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-green-500/15 border-[#4ADE80] text-[#4ADE80]';
-                } else {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-[#0A0F1A] border-[#1E293B] text-slate-300 hover:text-white';
-                }
-            });
-        }
-
-        function buildSocialCardHtml(platform, data) {
-            const title = (data.title || '').trim() || 'Your Link Title';
-            const desc = (data.description || '').trim() || 'Description will appear here when your link is shared on social media.';
-            const img = data.image || '';
-            const hasVideo = Boolean((data.videoUrl || '').trim());
-            const slug = (data.slug || '').trim() || 'custom-slug';
-            const shortUrl = 'https://' + SHORT_DOMAIN + slug;
-
-            const playBadge = hasVideo ? `
-                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div class="w-12 h-12 rounded-full bg-black/65 border border-white/30 backdrop-blur-xs flex items-center justify-center shadow-xl">
-                        <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="5 3 19 12 5 21 5 3"/>
-                        </svg>
-                    </div>
-                </div>
-            ` : '';
-
-            const fallbackVisual = `
-                <div class="w-full h-44 bg-gradient-to-br from-slate-800 via-[#0F172A] to-slate-900 flex flex-col items-center justify-center gap-2 text-slate-500">
-                    <svg class="w-12 h-12 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                        <polyline points="21 15 16 10 5 21"/>
-                    </svg>
-                    <span class="text-[11px] font-medium text-slate-500">Open Graph Image 1.91:1</span>
-                </div>
-            `;
-
-            const mediaBlock = img
-                ? `<div class="relative w-full h-44 bg-[#0A0F1A] overflow-hidden">
-                       <img src="${escapeHtml(img)}" alt="OG Preview" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=\`${fallbackVisual.replace(/`/g, '')}\
-                       ${playBadge}
-                   </div>`
-                : `<div class="relative w-full h-44 overflow-hidden">${fallbackVisual}${playBadge}</div>`;
-
-            // 1. Facebook Card
-            if (platform === 'facebook') {
-                return `
-                    <div class="rounded-xl overflow-hidden border border-[#2d3136] bg-[#242526] shadow-lg">
-                        ${mediaBlock}
-                        <div class="p-3.5 bg-[#202225] border-t border-white/5">
-                            <p class="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">${DISPLAY_DOMAIN}</p>
-                            <p class="text-[15px] font-bold text-white leading-snug mt-0.5 line-clamp-2">${escapeHtml(title)}</p>
-                            <p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHtml(desc)}</p>
-                        </div>
-                    </div>
-                `;
-            }
-
-            // 2. X / Twitter Card
-            if (platform === 'twitter') {
-                return `
-                    <div class="rounded-2xl overflow-hidden border border-[#2f3336] bg-black shadow-lg">
-                        <div class="relative">
-                            ${mediaBlock}
-                            <div class="absolute bottom-2.5 left-2.5 right-2.5">
-                                <span class="inline-block px-2 py-0.5 rounded bg-black/75 text-white text-[11px] font-medium backdrop-blur-xs line-clamp-1">
-                                    ${escapeHtml(title)}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="px-3 py-2 bg-black border-t border-[#2f3336] flex items-center justify-between">
-                            <span class="text-[11px] text-slate-500">From ${SHORT_DOMAIN.slice(0, -1)}</span>
-                            ${hasVideo ? '<span class="text-[10px] font-semibold text-[#4ADE80]">VIDEO</span>' : ''}
-                        </div>
-                    </div>
-                `;
-            }
-
-            // 3. WhatsApp Dark Bubble Card
-            return `
-                <div class="rounded-xl bg-[#0b141a] p-3 border border-[#1E293B]">
-                    <div class="ml-auto max-w-[95%] rounded-xl rounded-tr-none bg-[#005c4b] p-1.5 shadow-md">
-                        <div class="rounded-lg overflow-hidden bg-[#025144] mb-1.5">
-                            ${mediaBlock}
-                            <div class="p-2.5">
-                                <p class="text-xs font-bold text-slate-100 leading-snug line-clamp-2">${escapeHtml(title)}</p>
-                                <p class="text-[11px] text-emerald-100/80 mt-0.5 line-clamp-2">${escapeHtml(desc)}</p>
-                                <p class="text-[10px] text-emerald-200/60 mt-1">${SHORT_DOMAIN.slice(0, -1)}</p>
-                            </div>
-                        </div>
-                        <p class="text-xs text-sky-300 underline break-all px-1">${escapeHtml(shortUrl)}</p>
-                        <div class="flex items-center justify-end gap-1 text-[10px] text-emerald-200/70 px-1 pt-0.5">
-                            <span>22:02</span>
-                            <span class="text-sky-300 font-bold">✓✓</span>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function updateLivePreview() {
-            const data = {
-                title: cardTitleInput.value,
-                slug: customSlugInput.value,
-                description: ogDescriptionInput.value,
-                image: getActiveImage(),
-                videoUrl: ogVideoUrlInput.value
-            };
-            livePreviewContainer.innerHTML = buildSocialCardHtml(currentLivePlatform, data);
-        }
-
-        // ==========================================
-        // Render Riwayat & Statistik
-        // ==========================================
-
-        function updateStats() {
-            const total = links.length;
-            const clicks = links.reduce((sum, l) => sum + (l.clicks || 0), 0);
-            const withImg = links.filter(l => Boolean(l.image)).length;
-            statTotalLinks.textContent = total.toLocaleString('id-ID');
-            statTotalClicks.textContent = clicks.toLocaleString('id-ID');
-            statWithImage.textContent = withImg.toLocaleString('id-ID');
-            badgeCount.textContent = total;
-        }
-
-        function renderLinks() {
-            const q = searchInput.value.trim().toLowerCase();
-            const filtered = links.filter(l =>
-                (l.slug || '').toLowerCase().includes(q) ||
-                (l.title || '').toLowerCase().includes(q) ||
-                (l.destinationUrl || '').toLowerCase().includes(q)
-            );
-
-            linksList.innerHTML = '';
-
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-            } else {
-                emptyState.classList.add('hidden');
-                filtered.forEach(item => {
-                    const shortDisplay = SHORT_DOMAIN + item.slug;
-                    const card = document.createElement('div');
-                    card.className = 'bg-[#0F172A]/80 border border-[#1E293B] hover:border-green-500/35 rounded-2xl p-4 transition-all item-enter';
-
-                    const thumbHtml = item.image
-                        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                           <div style="display:none" class="w-full h-full items-center justify-center bg-[#0A0F1A] text-slate-500 font-bold text-lg">${escapeHtml((item.title || 'S').charAt(0).toUpperCase())}</div>`
-                        : `<div class="w-full h-full flex items-center justify-center bg-[#0A0F1A] text-[#4ADE80] font-bold text-lg">${escapeHtml((item.title || 'S').charAt(0).toUpperCase())}</div>`;
-
-                    const badges = [];
-                    if (item.password) badges.push(`<span class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-400 text-[10px] font-semibold">Locked</span>`);
-                    if (item.expiration) badges.push(`<span class="px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/25 text-rose-400 text-[10px] font-semibold">Exp: ${escapeHtml(item.expiration)}</span>`);
-                    if (item.videoUrl) badges.push(`<span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/25 text-sky-400 text-[10px] font-semibold">Video</span>`);
-
-                    card.innerHTML = `
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
-                                <button type="button" data-action="preview" data-id="${escapeHtml(item.id)}" class="w-16 h-14 rounded-xl overflow-hidden border border-[#1E293B] shrink-0 cursor-pointer hover:opacity-90 transition-opacity">
-                                    ${thumbHtml}
-                                </button>
-                                <div class="min-w-0 flex-1 space-y-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <a href="${escapeHtml(item.destinationUrl)}" target="_blank" rel="noopener noreferrer" data-action="visit" data-id="${escapeHtml(item.id)}" class="text-sm sm:text-base font-bold text-[#4ADE80] hover:underline break-all">
-                                            ${escapeHtml(shortDisplay)}
-                                        </a>
-                                        <span class="px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20 text-[#4ADE80] text-[11px] font-semibold">${item.clicks} klik</span>
-                                        ${badges.join('')}
-                                    </div>
-                                    <p class="text-sm font-semibold text-white truncate">${escapeHtml(item.title)}</p>
-                                    <p class="text-xs text-slate-400 truncate">${escapeHtml(item.destinationUrl)}</p>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[#1E293B]">
-                                <button type="button" data-action="preview" data-id="${escapeHtml(item.id)}" class="flex-1 md:flex-none px-3 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer">
-                                    Preview
-                                </button>
-                                <button type="button" data-action="copy" data-url="https://${escapeHtml(shortDisplay)}" class="flex-1 md:flex-none px-3 py-2 rounded-lg bg-green-500/15 hover:bg-green-500/25 border border-green-500/30 text-[#4ADE80] text-xs font-semibold transition-colors cursor-pointer">
-                                    Copy
-                                </button>
-                                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer" title="Delete">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                    linksList.appendChild(card);
-                });
-            }
-
-            updateStats();
-        }
-
-        // ==========================================
-        // Event Listeners
-        // ==========================================
-
-        // Toggle Mode Gambar (Link URL | Upload)
-        imageModeToggle.addEventListener('click', (e) => {
-            const btn = e.target.closest('button[data-mode]');
-            if (!btn) return;
-            imageMode = btn.getAttribute('data-mode');
-            imageModeToggle.querySelectorAll('button[data-mode]').forEach(b => {
-                if (b.getAttribute('data-mode') === imageMode) {
-                    b.className = 'img-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer bg-sky-500/15 text-sky-400 border border-sky-500/30';
-                } else {
-                    b.className = 'img-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent';
-                }
-            });
-            if (imageMode === 'upload') {
-                uploadModePanel.classList.remove('hidden');
-                urlModePanel.classList.add('hidden');
-            } else {
-                uploadModePanel.classList.add('hidden');
-                urlModePanel.classList.remove('hidden');
-            }
-            updateLivePreview();
-        });
-
-        // Klik & Drag-Drop Dropzone
-        dropzone.addEventListener('click', (e) => {
-            if (e.target.closest('#removeImageBtn')) return;
-            imageFileInput.click();
-        });
-
-        async function handleSelectedFile(file) {
-            if (!file) return;
-            if (!file.type.startsWith('image/')) {
-                showToast('Pilih file gambar yang valid (JPG, PNG, WebP, GIF).');
-                return;
-            }
-            if (file.size > 5 * 1024 * 1024) {
-                showToast('Ukuran gambar maksimal 5 MB.');
-                return;
-            }
-            try {
-                const compressed = await compressImage(file);
-                uploadedImageData = compressed;
-                previewThumb.src = compressed;
-                previewFileName.textContent = file.name;
-                dropzonePlaceholder.classList.add('hidden');
-                dropzonePreview.classList.remove('hidden');
-                updateLivePreview();
-                showToast('Gambar siap digunakan!');
-            } catch {
-                showToast('Gagal memproses gambar.');
-            }
-        }
-
-        imageFileInput.addEventListener('change', (e) => {
-            handleSelectedFile(e.target.files[0]);
-        });
-
-        ['dragenter', 'dragover'].forEach(ev => {
-            dropzone.addEventListener(ev, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.add('dropzone-active');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach(ev => {
-            dropzone.addEventListener(ev, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.remove('dropzone-active');
-            });
-        });
-
-        dropzone.addEventListener('drop', (e) => {
-            const file = e.dataTransfer.files[0];
-            handleSelectedFile(file);
-        });
-
-        removeImageBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            uploadedImageData = '';
-            imageFileInput.value = '';
-            previewThumb.src = '';
-            dropzonePreview.classList.add('hidden');
-            dropzonePlaceholder.classList.remove('hidden');
-            updateLivePreview();
-        });
-
-        // Accordion Advanced Settings
-        toggleAdvancedBtn.addEventListener('click', () => {
-            const isHidden = advancedPanel.classList.toggle('hidden');
-            advancedChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
-        });
-
-        // Real-time update preview
-        [destinationUrlInput, cardTitleInput, customSlugInput, imageUrlInput, ogVideoUrlInput, ogDescriptionInput].forEach(el => {
-            el.addEventListener('input', updateLivePreview);
-        });
-
-        // Tab switcher Live Preview
-        livePreviewTabs.addEventListener('click', (e) => {
-            const btn = e.target.closest('button[data-platform]');
-            if (!btn) return;
-            currentLivePlatform = btn.getAttribute('data-platform');
-            updatePlatformTabs(livePreviewTabs, currentLivePlatform);
-            updateLivePreview();
-        });
-
-        // Submit Form
-        shortenForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            urlError.classList.add('hidden');
-            titleError.classList.add('hidden');
-            slugError.classList.add('hidden');
-
-            const destUrl = normalizeUrl(destinationUrlInput.value);
-            if (!destUrl) {
-                urlError.querySelector('span').textContent = 'Masukkan Destination URL yang valid.';
-                urlError.classList.remove('hidden');
-                destinationUrlInput.focus();
-                return;
-            }
-
-            const title = cardTitleInput.value.trim();
-            if (!title) {
-                titleError.textContent = 'Social Card Title wajib diisi.';
-                titleError.classList.remove('hidden');
-                cardTitleInput.focus();
-                return;
-            }
-
-            let slug = customSlugInput.value.trim();
-            if (slug) {
-                if (!/^[a-zA-Z0-9_-]+$/.test(slug)) {
-                    slugError.textContent = 'Gunakan huruf, angka, tanda hubung (-), atau garis bawah (_).';
-                    slugError.classList.remove('hidden');
-                    customSlugInput.focus();
-                    return;
-                }
-                if (links.some(l => l.slug.toLowerCase() === slug.toLowerCase())) {
-                    slugError.textContent = 'Slug sudah digunakan.';
-                    slugError.classList.remove('hidden');
-                    customSlugInput.focus();
-                    return;
-                }
-            } else {
-                slug = generateSlug(6);
-            }
-
-            const newLink = {
-                id: 'id-' + Date.now(),
-                destinationUrl: destUrl,
-                slug,
-                title,
-                description: ogDescriptionInput.value.trim(),
-                image: getActiveImage(),
-                videoUrl: ogVideoUrlInput.value.trim(),
-                password: linkPasswordInput.value,
-                expiration: linkExpirationInput.value,
-                ogType: ogTypeSelect.value,
-                clicks: 0,
-                createdAt: new Date().toISOString()
-            };
-
-            links.unshift(newLink);
-            saveLinks();
-            renderLinks();
-
-            shortenForm.reset();
-            uploadedImageData = '';
-            dropzonePreview.classList.add('hidden');
-            dropzonePlaceholder.classList.remove('hidden');
-            updateLivePreview();
-            showToast(`Shortlink dibuat: ${SHORT_DOMAIN}${slug}`);
-        });
-
-        // Pencarian real-time
-        searchInput.addEventListener('input', renderLinks);
-
-        // Delegasi tombol riwayat
-        linksList.addEventListener('click', (e) => {
-            const btn = e.target.closest('[data-action]');
-            if (!btn) return;
-            const action = btn.getAttribute('data-action');
-            const id = btn.getAttribute('data-id');
-
-            if (action === 'copy') {
-                copyToClipboard(btn.getAttribute('data-url'));
-            } else if (action === 'visit') {
-                const item = links.find(l => l.id === id);
-                if (item) {
-                    item.clicks += 1;
-                    saveLinks();
-                    renderLinks();
-                }
-            } else if (action === 'preview') {
-                const item = links.find(l => l.id === id);
-                if (item) {
-                    currentPreviewId = id;
-                    modalShortUrl.textContent = SHORT_DOMAIN + item.slug;
-                    modalOpenBtn.href = item.destinationUrl;
-                    updatePlatformTabs(modalPreviewTabs, currentModalPlatform);
-                    modalPreviewContainer.innerHTML = buildSocialCardHtml(currentModalPlatform, item);
-                    previewModal.classList.remove('hidden');
-                }
-            } else if (action === 'delete') {
-                const item = links.find(l => l.id === id);
-                if (item) {
-                    deleteTargetId = id;
-                    deleteTargetSlug.textContent = SHORT_DOMAIN + item.slug;
-                    deleteModal.classList.remove('hidden');
-                }
-            }
-        });
-
-        // Kontrol Modal Preview
-        modalPreviewTabs.addEventListener('click', (e) => {
-            const btn = e.target.closest('button[data-platform]');
-            if (!btn) return;
-            currentModalPlatform = btn.getAttribute('data-platform');
-            updatePlatformTabs(modalPreviewTabs, currentModalPlatform);
-            const item = links.find(l => l.id === currentPreviewId);
-            if (item) {
-                modalPreviewContainer.innerHTML = buildSocialCardHtml(currentModalPlatform, item);
-            }
-        });
-
-        closeModalBtn.addEventListener('click', () => previewModal.classList.add('hidden'));
-        previewModal.addEventListener('click', (e) => {
-            if (e.target === previewModal) previewModal.classList.add('hidden');
-        });
-        modalCopyBtn.addEventListener('click', () => copyToClipboard('https://' + modalShortUrl.textContent));
-
-        // Kontrol Modal Hapus
-        cancelDeleteBtn.addEventListener('click', () => {
-            deleteModal.classList.add('hidden');
-            deleteTargetId = null;
-        });
-        confirmDeleteBtn.addEventListener('click', () => {
-            if (deleteTargetId) {
-                links = links.filter(l => l.id !== deleteTargetId);
-                saveLinks();
-                renderLinks();
-                showToast('Shortlink berhasil dihapus.');
-            }
-            deleteModal.classList.add('hidden');
-            deleteTargetId = null;
-        });
-        deleteModal.addEventListener('click', (e) => {
-            if (e.target === deleteModal) {
-                deleteModal.classList.add('hidden');
-                deleteTargetId = null;
-            }
-        });
-
-        // Inisialisasi
-        document.addEventListener('DOMContentLoaded', () => {
-            loadLinks();
-            renderLinks();
-            updateLivePreview();
-        });
-    </script>
+    updateLivePreview();
+    renderHistory();
+  </script>
 </body>
 </html>
