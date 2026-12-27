@@ -762,7 +762,7 @@
 
             const mediaBlock = img
                 ? `<div class="relative w-full h-44 bg-[#0A0F1A] overflow-hidden">
-                       <img src="${escapeHtml(img)}" alt="OG Preview" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=\`${fallbackVisual.replace(/`/g, '')}\`">
+                       <img src="${escapeHtml(img)}" alt="OG Preview" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=\`${fallbackVisual.replace(/`/g, '')}\
                        ${playBadge}
                    </div>`
                 : `<div class="relative w-full h-44 overflow-hidden">${fallbackVisual}${playBadge}</div>`;
